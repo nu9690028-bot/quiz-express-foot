@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "version": 1,
+    "currentWeek": 1,
+    "updatedAt": "2026-12-19"
+  },
+  "packs": {
+    "🏆 1. Légendes d'autrefois (Pièges)": [
+      { "id": "leg-01", "week": 1, "q": "Dans quel club brésilien Pelé a-t-il marqué son 1000e but officiel, contre Vasco de Gama en 1969 ?", "a": ["Santos FC", "Flamengo", "Palmeiras", "Corinthians"], "ok": 0, "exp": "Le match avait lieu au Maracanã contre Vasco, mais Pelé jouait bien pour Santos FC." },
+      { "id": "leg-02", "week": 1, "q": "Quel gardien détient l'unique Ballon d'Or de l'histoire décerné à un portier, en 1963 ?", "a": ["Dino Zoff", "Gordon Banks", "Lev Yachine", "Ricardo Zamora"], "ok": 2, "exp": "Lev Yachine (URSS), l'Araignée Noire, reste le seul gardien sacré Ballon d'Or." },
+      { "id": "leg-03", "week": 1, "q": "Pour quelle sélection nationale Ferenc Puskás a-t-il joué après la Hongrie ?", "a": ["Argentine", "Espagne", "Autriche", "Italie"], "ok": 1, "exp": "Puskás a représenté l'Espagne (4 matchs, dont la Coupe du monde 1962)." },
+      { "id": "leg-04", "week": 1, "q": "Quelle statistique piège concerne Diego Maradona en Coupe du monde ?", "a": ["0 but du pied gauche", "0 but de la tête", "0 passe décisive", "0 carton jaune"], "ok": 1, "exp": "Maradona n'a inscrit aucun but de la tête en Coupe du monde." },
+      { "id": "leg-05", "week": 1, "q": "Quel pays natal avait Eusébio avant de jouer pour le Portugal ?", "a": ["Angola", "Cap-Vert", "Mozambique", "Brésil"], "ok": 2, "exp": "Il est né à Lourenço Marques (aujourd'hui Maputo), au Mozambique." }
+    ],
+    "🏟️ 2. Matchs légendaires (Pièges)": [
+      { "id": "mat-01", "week": 1, "q": "Lors du « Maracanazo » (1950), quel score final a offert le titre à l'Uruguay face au Brésil ?", "a": ["1 - 0", "2 - 1", "3 - 2", "2 - 0"], "ok": 1, "exp": "Victoire 2-1 de l'Uruguay (dernier match d'une poule finale)." },
+      { "id": "mat-02", "week": 1, "q": "En finale de LDC 1999 (Man Utd 2-1 Bayern), qui a ouvert le score ?", "a": ["Teddy Sheringham", "Solskjær", "Mario Basler", "Stefan Effenberg"], "ok": 2, "exp": "Mario Basler a marqué dès la 6e minute pour le Bayern." },
+      { "id": "mat-03", "week": 1, "q": "En finale de LDC 2005 (Istanbul), qui a marqué le 3e but de Liverpool pour revenir à 3-3 ?", "a": ["Steven Gerrard", "Vladimír Šmicer", "Xabi Alonso", "Djibril Cissé"], "ok": 2, "exp": "Xabi Alonso a égalisé à 3-3 en reprenant son penalty repoussé par Dida." },
+      { "id": "mat-04", "week": 1, "q": "Lors du « Miracle de Berne » (1954), combien de buts la Hongrie menait-elle après 8 minutes ?", "a": ["1 - 0", "2 - 0", "3 - 0", "2 - 1"], "ok": 1, "exp": "2-0 dès la 8e minute avant la remontée 3-2 de la RFA." },
+      { "id": "mat-05", "week": 1, "q": "À la fin de la prolongation de France-RFA 1982 (Séville), quel était le score ?", "a": ["1 - 1", "2 - 2", "3 - 3", "4 - 4"], "ok": 2, "exp": "3-3 après prolongation (la France avait mené 3-1)." }
+    ],
+    "⚙️ 3. Évolution & Règles (Années 60+)": [
+      { "id": "reg-01", "week": 1, "q": "En quelle compétition les cartons jaune et rouge ont-ils été utilisés pour la 1re fois ?", "a": ["Euro 1968", "Coupe du monde 1970", "JO 1964", "Coupe du monde 1966"], "ok": 1, "exp": "Les cartons ont fait leur apparition en Coupe du monde au Mexique en 1970." },
+      { "id": "reg-02", "week": 1, "q": "Quelle règle introduite en 1992 a changé le jeu des gardiens ?", "a": ["Interdiction de relancer au pied", "Interdiction de capter une passe en retrait du pied", "Sortie des 6 mètres obligatoire", "Carton blanc"], "ok": 1, "exp": "La passe en retrait au pied a mis fin aux gains de temps faciles dans les bras." },
+      { "id": "reg-03", "week": 1, "q": "Dans les années 1960, quel changement majeur a touché les remplacements en match officiel ?", "a": ["Remplacements illimités", "Autorisation progressive de remplacer des joueurs", "Suppression du gardien remplaçant", "Changement à la 15e minute"], "ok": 1, "exp": "Les remplacements ont été codifiés progressivement (d'abord sur blessure, puis tactiques)." },
+      { "id": "reg-04", "week": 1, "q": "Quelle règle de prolongation a existé brièvement (fin des années 1990 - début 2000) ?", "a": ["Le but en or", "Le penalty en mouvement", "Le tir au but à 3 joueurs", "La mort subite sans gardien"], "ok": 0, "exp": "Le but en or mettait fin au match dès le premier but en prolongation." },
+      { "id": "reg-05", "week": 1, "q": "Avant la généralisation des tirs au but, comment se départageaient parfois certains matchs ?", "a": ["Pile ou face / tirage au sort", "Match rejoué sur le terrain de l'arbitre", "Retrait d'un défenseur", "Victoire d'office à domicile"], "ok": 0, "exp": "L'Euro 1968 (Italie-URSS) s'est décidé au tirage au sort." }
+    ],
+    "📻 4. Années 60 — L'âge d'or (Pièges)": [
+      { "id": "s60-01", "week": 1, "q": "Quel club écossais a remporté la Coupe des clubs champions 1967 avec des joueurs locaux ?", "a": ["Rangers", "Celtic FC", "Aberdeen", "Hibernian"], "ok": 1, "exp": "Les « Lisbon Lions » du Celtic FC ont battu l'Inter Milan 2-1." },
+      { "id": "s60-02", "week": 1, "q": "En finale de Coupe du monde 1966 (Angleterre-RFA), quel détail reste le plus disputé ?", "a": ["Le 3e but de Geoff Hurst sur la ligne", "Un ballon crevé à la 10e minute", "Deux gardiens sur le terrain", "Un but refusé pour hors-jeu de main"], "ok": 0, "exp": "Le « phantom goal » sur la barre reste l'un des plus célèbres débats." },
+      { "id": "s60-03", "week": 1, "q": "Quel pays a remporté le premier Championnat d'Europe des nations en 1960 ?", "a": ["L'URSS", "Le Brésil", "L'Argentine", "La RFA"], "ok": 0, "exp": "L'URSS a remporté l'Euro 1960 (2-1 a.p. contre la Yougoslavie)." },
+      { "id": "s60-04", "week": 1, "q": "Quel joueur a marqué en finale de Coupe intercontinentale 1962 avec Santos contre Benfica ?", "a": ["Coutinho", "Pelé", "Pepe", "Zito"], "ok": 1, "exp": "Pelé a mené Santos lors de cette double confrontation." },
+      { "id": "s60-05", "week": 1, "q": "En 1968, quel club anglais est devenu le premier d'Angleterre à gagner la C1 ?", "a": ["Liverpool", "Manchester United", "Leeds United", "Everton"], "ok": 1, "exp": "Manchester United (4-1 a.p. contre Benfica)." }
+    ],
+    "🥇 5. Records & Trophées maudits": [
+      { "id": "rec-01", "week": 1, "q": "Combien de Coupes du monde le Brésil a-t-il remportées au XXe siècle (1930–1999) ?", "a": ["3", "4", "5", "6"], "ok": 1, "exp": "1958, 1962, 1970 et 1994 = 4 titres au XXe siècle (5e en 2002)." },
+      { "id": "rec-02", "week": 1, "q": "Quel trophée a été définitivement attribué au Brésil après son 3e sacre en 1970 ?", "a": ["La Coupe Jules Rimet", "Le Trophée FIFA actuel", "La Coupe Henri Delaunay", "Le Bouclier d'or"], "ok": 0, "exp": "La règle prévoyait de conserver définitivement la Coupe Jules Rimet après 3 victoires." },
+      { "id": "rec-03", "week": 1, "q": "Quelle équipe a perdu 4 finales consécutives de Coupe du monde ? (Piège)", "a": ["Aucune sélection n'a enchaîné 4 finales de CDM", "Le Brésil", "L'Italie", "L'Allemagne"], "ok": 0, "exp": "Aucune sélection n'a disputé 4 finales consécutives." },
+      { "id": "rec-04", "week": 1, "q": "Quel joueur a disputé le plus de finales de Coupe du monde comme joueur ?", "a": ["Cafu", "Pelé", "Ronaldo", "Lothar Matthäus"], "ok": 0, "exp": "Cafu a joué 3 finales (1994, 1998, 2002)." },
+      { "id": "rec-05", "week": 1, "q": "Quelle réforme du hors-jeu (1925) a relancé les buts dans le football ?", "a": ["Passer de 3 à 2 adversaires", "Supprimer le hors-jeu en corner", "Autoriser la main dans la surface", "Réduire le terrain"], "ok": 0, "exp": "La réforme de 1925 (2 défenseurs au lieu de 3) a augmenté les scores." }
+    ],
+    "🌍 6. Sélections & Épopées (Pièges)": [
+      { "id": "sel-01", "week": 1, "q": "Quelle sélection africaine a atteint les quarts de finale de la Coupe du monde en 1990 ?", "a": ["Nigeria", "Cameroun", "Sénégal", "Maroc"], "ok": 1, "exp": "Le Cameroun (éliminé par l'Angleterre en prolongation) a été le premier quart africain." },
+      { "id": "sel-02", "week": 1, "q": "En 1994, quel joueur a marqué l'unique but des États-Unis contre la Colombie avant son drame personnel ?", "a": ["Andrés Escobar", "Faustino Asprilla", "Carlos Valderrama", "Freddy Rincón"], "ok": 0, "exp": "Piège d'énoncé : Andrés Escobar était défenseur colombien et a marqué contre son camp (2-1 pour les USA)." },
+      { "id": "sel-03", "week": 1, "q": "Quelle sélection a remporté l'Euro 1992 alors qu'elle n'était initialement pas qualifiée ?", "a": ["Grèce", "Danemark", "République tchèque", "Portugal"], "ok": 1, "exp": "Le Danemark a remplacé la Yougoslavie et a soulevé le trophée." },
+      { "id": "sel-04", "week": 1, "q": "En quelle année le Sénégal a-t-il battu la France championne du monde en titre en ouverture du Mondial ?", "a": ["1998", "2002", "2006", "2018"], "ok": 1, "exp": "Victoire 1-0 à Séoul le 31 mai 2002 (but de Papa Bouba Diop)." },
+      { "id": "sel-05", "week": 1, "q": "Quel pays organisateur a perdu la finale de la Coupe du monde 1950 à domicile ?", "a": ["Argentine", "Brésil", "Suède", "Suisse"], "ok": 1, "exp": "Le Brésil s'est incliné face à l'Uruguay au Maracanã." }
+    ]
+  }
+}
