@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Express — 6 Quiz Foot</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --bad:#ef4444; --warn:#f59e0b; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+    .app { width: 100%; max-width: 560px; background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
+    .timer-wrap { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .timer-bar { height: 100%; width: 100%; background: var(--accent); transition: width 1s linear, background-color .3s; }
+    .timer-text { font-weight: 700; color: var(--text); }
+    .timer-text.danger { color: var(--bad); }
+    select, button, textarea { border: 0; border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+    button { cursor: pointer; }
+    select, textarea { background: #0f172a; color: var(--text); width: 100%; margin-bottom: 14px; border: 1px solid #334155; }
+    textarea { min-height: 160px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .choices { display: grid; gap: 10px; margin: 16px 0; }
+    .choice { text-align: left; background: #0f172a; color: var(--text); border: 1px solid #334155; transition: .15s; }
+    .choice:hover { border-color: #64748b; }
+    .choice.ok { background: rgba(34,197,94,.2); border-color: var(--accent); }
+    .choice.ko { background: rgba(239,68,68,.2); border-color: var(--bad); }
+    .primary { background: var(--accent); color: #052e16; font-weight: 700; width: 100%; }
+    .secondary { background: #334155; color: var(--text); width: 100%; margin-top: 8px; }
+    .feedback { min-height: 44px; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+    .ad-slot { margin-top: 18px; padding: 12px; border: 1px dashed #475569; border-radius: 10px; text-align: center; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="app" id="app"></main>
+
+  <script>
+    const TIME_LIMIT = 15;
+    const BANK_KEY = "quiz_express_bank_v3";
+    const SEEN_KEY = "quiz_express_seen_v1";
+
+    const FALLBACK_BANK = {
+      "🏆 1. Légendes d'autrefois (Pièges)": [
+        { id: "leg-01", week: 1, q: "Dans quel club brésilien Pelé a-t-il marqué son 1000e but officiel, contre Vasco de Gama en 1969 ?", a: ["Santos FC", "Flamengo", "Palmeiras", "Corinthians"], ok: 0, exp: "Le match avait lieu au Maracanã contre Vasco, mais Pelé jouait bien pour Santos FC." }
+      ]
+    };
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function loadLocalBank() {
+      try {
+        const raw = localStorage.getItem(BANK_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch { return null; }
+    }
+
+    function getSeenIds() {
+      try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function addSeenIds(ids) {
+      const merged = [...new Set([...getSeenIds(), ...ids.filter(Boolean)])];
+      localStorage.setItem(SEEN_KEY, JSON.stringify(merged));
+    }
+
+    let QUIZ_BANK = loadLocalBank() || clone(FALLBACK_BANK);
+    let CURRENT_WEEK = 1;
+    const app = document.getElementById("app");
+    let theme = Object.keys(QUIZ_BANK)[0];
+    let questions = [];
+    let missedQuestions = [];
+    let responseTimes = [];
+    let idx = 0;
+    let score = 0;
+    let locked = false;
+    let timerId = null;
+    let timeLeft = TIME_LIMIT;
+
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(item) {
+      const indexed = item.a.map((label, i) => ({ label, isOk: i === item.ok }));
+      const mixed = shuffle(indexed);
+      return {
+        q: item.q,
+        a: mixed.map(x => x.label),
+        ok: mixed.findIndex(x => x.isOk),
+        exp: item.exp,
+        raw: item
+      };
+    }
+
+    function getPlayerProfile(scoreVal, totalVal, avgSeconds) {
+      const ratio = totalVal ? scoreVal / totalVal : 0;
+      if (ratio >= 0.7 && avgSeconds <= 6) {
+        return { label: "⚡ Éclair des archives", note: "Rapide et redoutable sur les pièges." };
+      }
+      if (ratio >= 0.7 && avgSeconds <= 11) {
+        return { label: "🎯 Stratège de la 90e", note: "Lucide et régulier sous pression." };
+      }
+      if (ratio >= 0.7) {
+        return { label: "🧠 Cerveau encyclopédique", note: "Tu prends ton temps pour ne rien rater." };
+      }
+      if (avgSeconds <= 6) {
+        return { label: "🔥 Instinct brut", note: "Réponses rapides : teste le rattrapage." };
+      }
+      return { label: "🧭 En reconnaissance", note: "Archives exigeantes : retente pour monter." };
+    }
+
+    function startQuiz(selectedTheme, customList = null) {
+      stopTimer();
+      theme = selectedTheme;
+      const source = customList || QUIZ_BANK[theme] || [];
+      let pool = source;
+      if (!customList) {
+        const seen = new Set(getSeenIds());
+        const unseen = source.filter(q => !seen.has(q.id));
+        if (unseen.length > 0) pool = unseen;
+      }
+      questions = shuffle(pool).slice(0, 5).map(prepareQuestion);
+      missedQuestions = [];
+      responseTimes = [];
+      idx = 0;
+      score = 0;
+      locked = false;
+      renderQuestion();
+    }
+
+    function renderHome() {
+      stopTimer();
+      const themes = Object.keys(QUIZ_BANK);
+      if (!themes.includes(theme)) theme = themes[0];
+      const options = themes.map(t => `<option value="${t}" ${t === theme ? "selected" : ""}>${t}</option>`).join("");
+      const seenCount = getSeenIds().length;
+
+      app.innerHTML = `
+        <div class="top"><strong>Quiz Express (${themes.length} packs · S${CURRENT_WEEK})</strong><span>${TIME_LIMIT}s / question</span></div>
+        <label for="themeSelect">Choisis un quiz :</label>
+        <select id="themeSelect">${options}</select>
+        <button class="primary" id="startBtn">Lancer le quiz</button>
+        <button class="secondary" id="jsonBtn">Gérer / Importer JSON</button>
+        <button class="secondary" id="resetSeenBtn">Réinitialiser l'historique vu (${seenCount})</button>
+        <div class="ad-slot">Emplacement pub réservé (après validation du site)</div>
+      `;
+      document.getElementById("startBtn").onclick = () => startQuiz(document.getElementById("themeSelect").value);
+      document.getElementById("jsonBtn").onclick = renderJsonManager;
+      document.getElementById("resetSeenBtn").onclick = () => {
+        localStorage.removeItem(SEEN_KEY);
+        renderHome();
+      };
+    }
+
+    function renderJsonManager() {
+      app.innerHTML = `
+        <div class="top"><strong>Packs JSON</strong><span>Mise à jour</span></div>
+        <p class="feedback">Colle un JSON complet ou des packs mis à jour, puis clique sur Enregistrer.</p>
+        <textarea id="jsonArea">${JSON.stringify({ meta: { currentWeek: CURRENT_WEEK }, packs: QUIZ_BANK }, null, 2)}</textarea>
+        <button class="primary" id="saveJsonBtn">Enregistrer dans ce navigateur</button>
+        <button class="secondary" id="clearLocalBtn">Recharger questions.json</button>
+        <button class="secondary" id="backBtn">Retour</button>
+      `;
+      document.getElementById("saveJsonBtn").onclick = () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("jsonArea").value);
+          const packs = parsed.packs || parsed;
+          if (!packs || typeof packs !== "object" || !Object.keys(packs).length) throw new Error();
+          QUIZ_BANK = packs;
+          CURRENT_WEEK = parsed.meta?.currentWeek || CURRENT_WEEK;
+          localStorage.setItem(BANK_KEY, JSON.stringify(QUIZ_BANK));
+          theme = Object.keys(QUIZ_BANK)[0];
+          renderHome();
+        } catch {
+          alert("JSON invalide : vérifie les guillemets et virgules.");
+        }
+      };
+      document.getElementById("clearLocalBtn").onclick = () => {
+        localStorage.removeItem(BANK_KEY);
+        initBank();
+      };
+      document.getElementById("backBtn").onclick = renderHome;
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = TIME_LIMIT;
+      updateTimerUI();
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const bar = document.getElementById("timerBar");
+      const text = document.getElementById("timerText");
+      if (!bar || !text) return;
+      const pct = Math.max(0, (timeLeft / TIME_LIMIT) * 100);
+      bar.style.width = `${pct}%`;
+      text.textContent = `${timeLeft}s`;
+      text.classList.toggle("danger", timeLeft <= 5);
+      bar.style.background = timeLeft <= 5 ? "var(--bad)" : timeLeft <= 8 ? "var(--warn)" : "var(--accent)";
+    }
+
+    function recordElapsed() {
+      responseTimes.push(Math.max(1, TIME_LIMIT - timeLeft));
+    }
+
+    function handleTimeout() {
+      if (locked) return;
+      locked = true;
+      recordElapsed();
+      const item = questions[idx];
+      missedQuestions.push(item.raw);
+      const buttons = [...document.querySelectorAll(".choice")];
+      buttons[item.ok].classList.add("ok");
+      document.getElementById("feedback").textContent = `Temps écoulé ! ${item.exp}`;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function renderQuestion() {
+      const item = questions[idx];
+      locked = false;
+      app.innerHTML = `
+        <div class="top">
+          <span>${theme}</span>
+          <span>Q ${idx + 1}/${questions.length} · Score : ${score} · <span id="timerText" class="timer-text">${TIME_LIMIT}s</span></span>
+        </div>
+        <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+        <h2>${item.q}</h2>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="primary" id="nextBtn" disabled>${idx + 1 === questions.length ? "Voir le résultat" : "Question suivante"}</button>
+      `;
+
+      const choicesEl = document.getElementById("choices");
+      item.a.forEach((label, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.textContent = label;
+        btn.onclick = () => answer(i, btn);
+        choicesEl.appendChild(btn);
+      });
+
+      document.getElementById("nextBtn").onclick = () => {
+        stopTimer();
+        idx++;
+        if (idx < questions.length) renderQuestion();
+        else renderResult();
+      };
+      startTimer();
+    }
+
+    function answer(choiceIndex, btn) {
+      if (locked) return;
+      locked = true;
+      stopTimer();
+      recordElapsed();
+      const item = questions[idx];
+      const buttons = [...document.querySelectorAll(".choice")];
+      buttons[item.ok].classList.add("ok");
+      if (choiceIndex === item.ok) {
+        score++;
+      } else {
+        btn.classList.add("ko");
+        missedQuestions.push(item.raw);
+      }
+      document.getElementById("feedback").textContent = item.exp;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function renderResult() {
+      stopTimer();
+      addSeenIds(questions.map(q => q.raw?.id));
+
+      const avgSec = responseTimes.length
+        ? (responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length).toFixed(1)
+        : TIME_LIMIT.toFixed(1);
+      const profile = getPlayerProfile(score, questions.length, Number(avgSec));
+      const summary = `J'ai fait ${score}/${questions.length} (${profile.label}, moy. ${avgSec}s) au quiz "${theme}" !`;
+      const hasMissed = missedQuestions.length > 0;
+
+      app.innerHTML = `
+        <div class="top"><strong>Résultat</strong><span>${theme}</span></div>
+        <div class="badge">${profile.label} · Moy. ${avgSec}s</div>
+        <h2>${score} / ${questions.length}</h2>
+        <p class="feedback">${profile.note}</p>
+        <button class="primary" id="copyBtn">Copier mon score pour partager</button>
+        ${hasMissed ? `<button class="secondary" id="retryMissedBtn">Rejouer mes erreurs (${missedQuestions.length})</button>` : ""}
+        <button class="secondary" id="replayBtn">Rejouer ce quiz</button>
+        <button class="secondary" id="homeBtn">Changer de quiz</button>
+        <div class="ad-slot">Emplacement pub fin de partie</div>
+      `;
+      document.getElementById("copyBtn").onclick = async (e) => {
+        try {
+          await navigator.clipboard.writeText(summary);
+          e.target.textContent = "Score copié !";
+        } catch {
+          e.target.textContent = "Sélectionne le texte ci-dessus";
+        }
+      };
+      if (hasMissed) {
+        document.getElementById("retryMissedBtn").onclick = () => startQuiz(`${theme} (Rattrapage)`, missedQuestions);
+      }
+      document.getElementById("replayBtn").onclick = () => startQuiz(theme);
+      document.getElementById("homeBtn").onclick = renderHome;
+    }
+
+    async function initBank() {
+      if (!loadLocalBank()) {
+        try {
+          const res = await fetch("./questions.json", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.packs) {
+              QUIZ_BANK = data.packs;
+              CURRENT_WEEK = data.meta?.currentWeek || 1;
+            }
+          }
+        } catch {
+          // Garde le repli local si ouvert hors serveur HTTP
+        }
+      }
+      theme = Object.keys(QUIZ_BANK)[0];
+      renderHome();
+    }
+
+    initBank();
+  </script>
+</body>
+</html>
